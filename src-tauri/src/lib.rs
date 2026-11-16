@@ -24,6 +24,7 @@ mod secure_input;
 mod settings;
 mod shortcut;
 mod signal_handle;
+mod stale_permissions;
 mod system_languages;
 mod transcription_coordinator;
 mod transform;
@@ -1020,6 +1021,16 @@ pub fn run(cli_args: CliArgs) {
                     std::process::exit(code);
                 });
                 return Ok(());
+            }
+
+            // A dev binary outside an .app shares the bundle id; never reset the
+            // installed app's approvals from it.
+            #[cfg(target_os = "macos")]
+            if std::env::current_exe()
+                .map(|exe| exe.to_string_lossy().contains(".app/Contents/MacOS/"))
+                .unwrap_or(false)
+            {
+                stale_permissions::clear_if_stale(&app.config().identifier);
             }
 
             // Create main window programmatically so we can set data_directory

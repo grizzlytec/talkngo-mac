@@ -88,3 +88,14 @@ Not published to GitHub yet; friends stay on 0.11.0 until Grizzly asks.
 - Next step: Grizzly tests Right Control (no cleanup) vs Right Option (Claude cleanup); then decide on
   publishing 0.12.0 via the manual Release workflow (bilingual notes, he publishes the draft).
 - Open questions: publish 0.12.0 now or after testing; Handy-style animated tutorial (which app/instruction).
+
+## Stale permissions after an update (Grizzly 2026-11-16)
+
+- Problem: every update (ad-hoc signed, designated requirement = cdhash) leaves TalknGo switched on in
+  Accessibility / Input Monitoring while the new build is not trusted; Grizzly had to toggle it by hand.
+- Approved: "que cuando pida el permiso desactive el anterior". `stale_permissions.rs`: at startup, when the
+  bundled app is not `AXIsProcessTrusted`, run `tccutil reset Accessibility|ListenEvent|PostEvent
+  com.grizzlytec.talkngo` so the prompt starts clean. Skipped for dev binaries outside an .app.
+- Check: `cargo test --lib stale_permissions` 3 passed; installed build logged "Cleared stale Accessibility
+  approval" on first launch (handy.log, 2026-11-16 21:12).
+- Real fix later (needs Grizzly, costs $99/yr): Apple Developer ID signing keeps the permission across updates.
